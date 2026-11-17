@@ -138,7 +138,9 @@ class MailerMessage(models.Model):
 
 
 class Attachment(models.Model):
-    file_attachment = models.FileField(storage=get_storage(), upload_to=upload_to,
+    # The function, not its result: migrations then record the function (as 0008 does),
+    # whatever storage the project's settings select.
+    file_attachment = models.FileField(storage=get_storage, upload_to=upload_to,
                                        blank=True, null=True)
     original_filename = models.CharField(default=None, max_length=250, blank=False)
     email = models.ForeignKey(MailerMessage, on_delete=models.CASCADE, blank=True, null=True)

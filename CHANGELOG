@@ -82,3 +82,10 @@ command is called in batches.
 -----
 
 - Attachment.__str()__() returning None breaks django.debug.technical_500_response from BigSmoke
+
+3.2.7
+-----
+
+- The attachment field takes its storage as a function, as migration 0008 records it, so
+  `makemigrations` no longer proposes a migration when `MAILQUEUE_STORAGE` is on.
+  Needs Django 3.1 or newer.
