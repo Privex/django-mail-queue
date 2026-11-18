@@ -12,7 +12,8 @@ class MailerStorage(FileSystemStorage):
             location = settings.MAILQUEUE_ROOT
         FileSystemStorage.__init__(self, location=location)
 
-    def url(self, **kwargs):
+    def url(self, name):
+        # Attachments are kept outside the web root; nothing serves them.
         return ''
 
 
