@@ -2,22 +2,28 @@ from django.db import models
 from django.db.models.expressions import Col
 from django.db.models.lookups import IContains
 
-# Past this many matching ids the IN list stops paying off; use the plain LIKE instead.
-MAX_PREFETCHED_IDS = 5000
+# Past this many matching ids (about 5 MB of SQL) use the plain LIKE instead. 170k ids
+# took 1.5 s on pay.privex.io, so the IN list wins well before this.
+MAX_PREFETCHED_IDS = 500000
 
 
-class AddressField(models.CharField):
+class IndexedCharField(models.CharField):
     """
     A CharField whose ``icontains`` lookup can use the column's index on MySQL/MariaDB.
 
     ``LIKE '%x%'`` can't seek an index, and MariaDB plans ``SELECT * ... WHERE col LIKE '%x%'``
     as a scan of the whole table, message bodies included. Selecting only the primary key
     instead lets it scan the (small) index on this column. So on MySQL the lookup first
-    fetches the matching ids that way and then filters on ``pk IN (...)``.
+    fetches the matching ids that way and then filters on ``pk IN (...)``. Give the field
+    ``db_index=True``.
     """
 
 
-@AddressField.register_lookup
+class AddressField(IndexedCharField):
+    pass
+
+
+@IndexedCharField.register_lookup
 class IndexedIContains(IContains):
     lookup_name = 'icontains'
 

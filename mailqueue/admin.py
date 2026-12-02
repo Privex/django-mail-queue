@@ -12,7 +12,8 @@ class AttachmentInline(admin.TabularInline):
 
 class MailerAdmin(admin.ModelAdmin):
     list_display = ('created', 'subject', 'to_address', 'app', 'sent', 'last_attempt', 'reply_to')
-    search_fields = ['to_address', 'subject', 'app', 'cc_address', 'bcc_address', 'reply_to']
+    # Only indexed columns: one unindexed column in the OR makes every search scan the table.
+    search_fields = ['to_address', 'subject']
     actions = ['send_failed', 'resend_emails', 'mark_unsent']
     inlines = [AttachmentInline]
     date_hierarchy = "created"

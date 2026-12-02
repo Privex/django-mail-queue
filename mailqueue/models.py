@@ -11,7 +11,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
 from . import defaults
-from .fields import AddressField
+from .fields import AddressField, IndexedCharField
 from .utils import get_storage, upload_to
 
 logger = logging.getLogger(__name__)
@@ -39,8 +39,8 @@ class MailerMessageManager(models.Manager):
 
 class MailerMessage(models.Model):
     created = models.DateTimeField(_('Created'), auto_now_add=True, auto_now=False,
-                                   editable=False, null=True)
-    subject = models.CharField(_('Subject'), max_length=250, blank=True)
+                                   editable=False, null=True, db_index=True)
+    subject = IndexedCharField(_('Subject'), max_length=250, blank=True, db_index=True)
     to_address = AddressField(_('To'), max_length=768, db_index=True)
     cc_address = models.TextField(_('CC'), blank=True)
     bcc_address = models.TextField(_('BCC'), blank=True)
