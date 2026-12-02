@@ -1,3 +1,3 @@
-VERSION = '3.2.8'
+VERSION = '3.2.9'
 
 default_app_config = 'mailqueue.apps.MailQueueConfig'
